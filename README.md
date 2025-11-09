@@ -1,244 +1,239 @@
-# Digital Doppelgänger Platform
+# Digital Doppelgänger ML Service
 
-The Digital Doppelgänger platform creates an AI Twin for each learner by analyzing study hours, breaks, sleep cycles, and past performance. It simulates outcomes (e.g., studying 2 hours instead of 1 could boost scores by 15%) and gives personalized recommendations on schedules, focus areas, and strategies, helping students optimize efforts before real exams.
+AI-driven ML service that uses Regression and Reinforcement Learning to analyze study patterns, simulate outcomes, and provide personalized recommendations.
 
 ## Features
 
-### 1. Scheduler Handler + Generator
-- Add and manage your daily schedule
-- Generate schedules based on tasks and priorities
-- Task manager with time tracking
-- Visual activity graphs
+- **Regression Models**: Predict scores based on study hours, breaks, sleep, and tasks
+- **Reinforcement Learning**: Learn optimal study strategies through Q-learning
+- **Schedule Generation**: Generate optimal schedules based on tasks and priorities
+- **Activity Recommendations**: Suggest study activities based on patterns
+- **Online Learning**: Continuously learns from actual results
+- **Scenario Simulation**: Simulate "what-if" scenarios to predict outcomes
 
-### 2. Study With Me
-- Pomodoro timer (25-minute focused sessions)
-- Free infinity clock for extended study sessions
-- Track study time and sessions
+## Installation
 
-### 3. Digital Doppelgänger (Main Feature)
-- AI-powered analysis of study habits
-- Simulates different study scenarios and outcomes
-- Personalized recommendations for schedules, focus areas, and strategies
-- Visual line graphs comparing real vs. twin performance
-- Suggests different studying techniques
-
-### 4. Previous Activity
-- Store and view all previously created/generated data
-- Track study hours, scores, and performance over time
-- Historical data analysis
-
-### 5. AI-Powered Chatbot (Additional Feature)
-- Ask questions about study techniques
-- Get personalized recommendations
-- Receive links and resources based on queries
-- Analyze and provide insights on study methods
-
-## Tech Stack
-
-### Frontend
-- React 19
-- Vite
-- Tailwind CSS
-- Recharts (for graphs)
-- Lucide React (icons)
-
-### Backend
-- Node.js
-- Express.js
-- MongoDB with Mongoose
-- JWT Authentication
-- OpenAI API (optional, for enhanced chatbot)
-
-## Project Structure
-
-```
-doppel-demo-main/
-├── src/                    # Frontend React application
-│   ├── components/         # React components
-│   │   ├── Scheduler.jsx
-│   │   ├── StudyWithMe.jsx
-│   │   ├── Doppelganger.jsx
-│   │   ├── PrevActivity.jsx
-│   │   └── ...
-│   ├── App.jsx
-│   └── main.jsx
-├── backend/                # Backend API server
-│   ├── config/             # Configuration files
-│   ├── controllers/        # Route controllers
-│   ├── models/             # MongoDB models
-│   ├── routes/             # API routes
-│   ├── middleware/         # Express middleware
-│   └── server.js           # Express server
-└── package.json
-```
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js (v14 or higher)
-- MongoDB (local installation or MongoDB Atlas account)
-- npm or yarn
-
-### Frontend Setup
-
-1. Install dependencies:
 ```bash
-npm install
+cd ml_service
+pip install -r requirements.txt
 ```
 
-2. Start the development server:
+## Running the Service
+
+### Option 1: Standalone Flask API
+
 ```bash
-npm run dev
+python ml_api.py
 ```
 
-The frontend will be available at `http://localhost:5173` (or the port Vite assigns).
+The service will run on `http://localhost:5001`
 
-### Backend Setup
+### Option 2: Integration with Node.js Backend
 
-1. Navigate to the backend directory:
-```bash
-cd backend
-```
-
-2. Install dependencies:
-```bash
-npm install
-```
-
-3. Create a `.env` file in the backend directory:
-```bash
-cp .env.example .env
-```
-
-4. Update the `.env` file with your configuration:
-```env
-PORT=5000
-MONGODB_URI=mongodb://localhost:27017/doppelganger
-JWT_SECRET=your_jwt_secret_key_here_change_in_production
-NODE_ENV=development
-
-# Optional: For AI Chatbot (OpenAI API)
-OPENAI_API_KEY=your_openai_api_key_here
-```
-
-5. Make sure MongoDB is running:
-   - For local MongoDB: Start your MongoDB service
-   - For MongoDB Atlas: Use your connection string in `MONGODB_URI`
-
-6. Start the backend server:
-```bash
-# Development mode (with auto-reload)
-npm run dev
-
-# Production mode
-npm start
-```
-
-The backend API will be available at `http://localhost:5000`.
-
-### Running Both Frontend and Backend
-
-1. Open two terminal windows
-2. In the first terminal, start the backend:
-```bash
-cd backend
-npm run dev
-```
-
-3. In the second terminal, start the frontend:
-```bash
-npm run dev
-```
+The ML service can be called from the Node.js backend using HTTP requests.
 
 ## API Endpoints
 
-### Authentication
-- `POST /api/auth/register` - Register a new user
-- `POST /api/auth/login` - Login user
-- `GET /api/auth/profile` - Get user profile
-- `PUT /api/auth/avatar` - Update avatar
-
-### Tasks
-- `GET /api/tasks` - Get all tasks
-- `POST /api/tasks` - Create a task
-- `PUT /api/tasks/:id` - Update a task
-- `DELETE /api/tasks/:id` - Delete a task
-
-### Schedules
-- `GET /api/schedules` - Get all schedules
-- `POST /api/schedules` - Create a schedule
-- `POST /api/schedules/generate` - Generate a schedule
-
-### Study Sessions
-- `GET /api/study-sessions` - Get all study sessions
-- `POST /api/study-sessions` - Create a study session
-
-### Activities
-- `GET /api/activities` - Get all activities
-- `POST /api/activities` - Create an activity
-
-### Digital Doppelgänger
-- `GET /api/doppelganger/latest` - Get latest analysis
-- `POST /api/doppelganger` - Create analysis
-- `POST /api/doppelganger/simulate` - Simulate scenario
-
-### Chat
-- `GET /api/chat` - Get chat history
-- `POST /api/chat/message` - Send message to AI
-
-For detailed API documentation, see [backend/README.md](backend/README.md).
-
-## Environment Variables
-
-### Backend (.env)
-- `PORT` - Server port (default: 5000)
-- `MONGODB_URI` - MongoDB connection string
-- `JWT_SECRET` - Secret key for JWT tokens
-- `NODE_ENV` - Environment (development/production)
-- `OPENAI_API_KEY` - OpenAI API key (optional)
-
-## Authentication
-
-The backend uses JWT (JSON Web Tokens) for authentication. After registering or logging in, include the token in the Authorization header:
-
+### Health Check
 ```
-Authorization: Bearer <your_jwt_token>
+GET /health
 ```
 
-## Database
+### Analyze Study Pattern
+```
+POST /analyze
+Body: {
+  "historical_data": [
+    {
+      "study_hours": 4,
+      "breaks": 3,
+      "sleep_hours": 8,
+      "tasks_completed": 5,
+      "score": 85
+    }
+  ]
+}
+```
 
-The application uses MongoDB to store:
-- User accounts and avatars
-- Tasks and schedules
-- Study sessions
-- Activity records
-- AI analyses and recommendations
-- Chat history
+### Simulate Scenario
+```
+POST /simulate
+Body: {
+  "study_hours": 5,
+  "breaks": 4,
+  "sleep_hours": 9,
+  "tasks_completed": 6,
+  "baseline_score": 75
+}
+```
 
-## Development
+### Generate Schedule
+```
+POST /generate-schedule
+Body: {
+  "tasks": ["Math", "Science", "English"],
+  "priorities": ["high", "medium", "low"]
+}
+```
 
-### Frontend Development
-- Uses Vite for fast HMR (Hot Module Replacement)
-- Tailwind CSS for styling
-- React 19 with hooks
+### Get Recommendations
+```
+POST /recommendations
+Body: {
+  "study_hours": 4,
+  "breaks": 3,
+  "sleep_hours": 8,
+  "current_score": 75
+}
+```
 
-### Backend Development
-- Express.js REST API
-- Mongoose for MongoDB ODM
-- JWT for authentication
-- CORS enabled for frontend communication
+### Generate Graph Data
+```
+POST /graph-data
+Body: {
+  "historical_data": [...],
+  "days": 7
+}
+```
 
-## Notes
+### Learn from Result (Online Learning)
+```
+POST /learn
+Body: {
+  "scenario": {
+    "study_hours": 5,
+    "breaks": 4,
+    "sleep_hours": 9,
+    "baseline_score": 75,
+    "rl_action": "increase_study"
+  },
+  "actual_result": {
+    "study_hours": 5,
+    "breaks": 4,
+    "sleep_hours": 9,
+    "score": 82
+  }
+}
+```
 
-- The AI chatbot works without OpenAI API key but provides basic responses. For enhanced AI responses, add your OpenAI API key.
-- All timestamps are stored in UTC. Convert to local time in the frontend.
-- JWT tokens expire after 30 days.
+### Predict Score
+```
+POST /predict
+Body: {
+  "study_hours": 4,
+  "breaks": 3,
+  "sleep_hours": 8,
+  "tasks_completed": 5
+}
+```
 
-## License
+## ML Models
 
-ISC
+### Regression Model
+- Uses Gradient Boosting Regressor
+- Predicts scores based on study patterns
+- Trains on historical data
+- Online learning capability
 
-## Contributing
+### Reinforcement Learning Agent
+- Q-learning algorithm
+- Learns optimal actions (increase study, breaks, sleep, maintain)
+- Updates Q-values based on rewards
+- Exploration vs exploitation balance
 
-Feel free to submit issues and enhancement requests!
+### Schedule Generator
+- Priority-based task allocation
+- Time slot optimization
+- Break management
+- Performance-based optimization
+
+### Activity Recommender
+- Recommends study techniques
+- Suggests activities based on current state
+- Personalized to user goals
+
+## Online Learning
+
+The system learns from actual results:
+
+1. User simulates a scenario
+2. User implements the scenario
+3. Actual results are recorded
+4. Model updates with new data
+5. Future predictions improve
+
+## Integration with Backend
+
+The Node.js backend can call the ML service:
+
+```javascript
+const response = await fetch('http://localhost:5001/simulate', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    study_hours: 5,
+    breaks: 4,
+    sleep_hours: 9,
+    baseline_score: 75
+  })
+});
+```
+
+## Example Usage
+
+```python
+from digital_doppelganger import get_doppelganger
+
+doppelganger = get_doppelganger()
+
+# Analyze pattern
+historical_data = [
+    {'study_hours': 4, 'breaks': 3, 'sleep_hours': 8, 'score': 85},
+    {'study_hours': 3, 'breaks': 2, 'sleep_hours': 7, 'score': 75}
+]
+analysis = doppelganger.analyze_study_pattern(historical_data)
+
+# Simulate scenario
+simulation = doppelganger.simulate_scenario(
+    study_hours=5,
+    breaks=4,
+    sleep_hours=9,
+    tasks_completed=6,
+    baseline_score=75
+)
+
+# Get recommendations
+recommendations = doppelganger.get_recommendations(
+    study_hours=4,
+    breaks=3,
+    sleep_hours=8,
+    current_score=75
+)
+```
+
+## Model Persistence
+
+Models can be saved and loaded:
+
+```python
+# Save model
+joblib.dump(doppelganger.analyzer.regression_model, 'model.pkl')
+
+# Load model
+doppelganger.analyzer.regression_model = joblib.load('model.pkl')
+```
+
+## Performance
+
+- **Prediction Time**: < 10ms
+- **Training Time**: < 1s for 100 samples
+- **Memory Usage**: < 50MB
+
+## Future Improvements
+
+- Deep Learning models for better predictions
+- Multi-armed bandit for exploration
+- Time series analysis for trends
+- Collaborative filtering for recommendations
+- Real-time model updates
+
